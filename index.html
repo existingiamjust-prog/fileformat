@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Form Website with AI | School Event Registration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f6f9;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-[#1e3a5f] text-white border-b border-[#162b46]">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/10 text-white shrink-0 font-bold">
+          SF
+        </div>
+        <div class="truncate">
+          <span class="font-semibold text-sm sm:text-base tracking-tight block truncate">
+            Smart Form Website with AI
+          </span>
+          <span class="text-xs text-slate-300 hidden sm:block">
+            School Event Registration Portal (Static Preview)
+          </span>
+        </div>
+      </div>
+
+      <button
+        id="toggleAdminBtn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white transition-colors shrink-0 cursor-pointer"
+      >
+        Admin Panel
+      </button>
+    </div>
+  </header>
+
+  <!-- Form View -->
+  <main id="formView" class="flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <div class="mb-6">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#1e3a5f]/10 text-[#1e3a5f] mb-3">
+        AI-Summarized &amp; Sheet-Connected
+      </span>
+      <h1 class="text-2xl sm:text-3xl font-bold text-[#1e293b] tracking-tight">
+        School Event Registration Form
+      </h1>
+      <p class="mt-2 text-sm sm:text-base text-[#475569] leading-relaxed">
+        Register for an upcoming school event below. This standalone
+        <code>index.html</code> saves responses in your browser's local storage
+        for quick testing, and connects to the full Next.js + Gemini + Google
+        Sheets backend when run with <code>npm run dev</code>.
+      </p>
+    </div>
+
+    <!-- Thank You Card -->
+    <div
+      id="thankYouCard"
+      class="hidden mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-950"
+    >
+      <h2 class="font-semibold text-base mb-1">
+        Thank you! Your registration has been received.
+      </h2>
+      <p id="thankYouMeta" class="text-emerald-900 mb-3"></p>
+      <div class="rounded-lg bg-white border border-emerald-200 p-3">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#1e3a5f] mb-1">
+          Summary Preview
+        </p>
+        <p id="thankYouSummary" class="text-[#1e293b] leading-relaxed"></p>
+      </div>
+    </div>
+
+    <!-- Global Error -->
+    <div
+      id="globalError"
+      class="hidden mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900"
+    ></div>
+
+    <!-- Registration Form -->
+    <form
+      id="registrationForm"
+      novalidate
+      class="bg-white rounded-xl border border-[#e2e8f0] shadow-sm p-5 sm:p-7 space-y-5"
+    >
+      <div>
+        <label for="name" class="block text-sm font-medium text-[#1e293b] mb-1.5">
+          Full Name <span class="text-red-600">*</span>
+        </label>
+        <input
+          id="name"
+          name="name"
+          type="text"
+          placeholder="e.g., Jordan Taylor"
+          class="w-full rounded-lg border border-[#cbd5e1] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/15"
+        />
+        <p id="nameError" class="hidden mt-1.5 text-xs text-red-700"></p>
+      </div>
+
+      <div>
+        <label for="email" class="block text-sm font-medium text-[#1e293b] mb-1.5">
+          Email Address <span class="text-red-600">*</span>
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          placeholder="e.g., jordan.taylor@school.edu"
+          class="w-full rounded-lg border border-[#cbd5e1] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/15"
+        />
+        <p id="emailError" class="hidden mt-1.5 text-xs text-red-700"></p>
+      </div>
+
+      <div>
+        <label for="choice" class="block text-sm font-medium text-[#1e293b] mb-1.5">
+          Event Choice <span class="text-red-600">*</span>
+        </label>
+        <select
+          id="choice"
+          name="choice"
+          class="w-full rounded-lg border border-[#cbd5e1] px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/15"
+        >
+          <option value="">Select an event...</option>
+          <option value="Annual Science & Tech Fair">Annual Science &amp; Tech Fair</option>
+          <option value="Inter-House Coding Hackathon">Inter-House Coding Hackathon</option>
+          <option value="Spring Robotics Showcase">Spring Robotics Showcase</option>
+          <option value="School Cultural & Debate Night">School Cultural &amp; Debate Night</option>
+          <option value="Eco Campus Volunteer Day">Eco Campus Volunteer Day</option>
+        </select>
+        <p id="choiceError" class="hidden mt-1.5 text-xs text-red-700"></p>
+      </div>
+
+      <div>
+        <label for="message" class="block text-sm font-medium text-[#1e293b] mb-1.5">
+          Message / Notes <span class="text-red-600">*</span>
+        </label>
+        <textarea
+          id="message"
+          name="message"
+          rows="5"
+          placeholder="Share your grade level, team ideas, dietary or accessibility notes, or anything organizers should know..."
+          class="w-full rounded-lg border border-[#cbd5e1] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/15 resize-y min-h-[120px]"
+        ></textarea>
+        <p id="messageError" class="hidden mt-1.5 text-xs text-red-700"></p>
+      </div>
+
+      <div class="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <span class="text-xs text-[#64748b]">
+          All fields marked with <span class="text-red-600">*</span> are required.
+        </span>
+        <button
+          type="submit"
+          class="w-full sm:w-auto px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#1e3a5f] hover:bg-[#152a45] text-white transition-colors cursor-pointer"
+        >
+          Submit Registration
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <!-- Admin View (Preview) -->
+  <main id="adminView" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <div id="adminLockCard" class="max-w-md mx-auto mt-6 bg-white rounded-xl border border-[#e2e8f0] shadow-sm p-6 sm:p-8">
+      <h1 class="text-xl font-bold text-[#1e293b]">Admin Access Required</h1>
+      <p class="mt-1.5 text-sm text-[#475569]">
+        This static preview uses a demo password (<code>admin123</code>). In
+        production, configure <code>ADMIN_PASSWORD</code> in Vercel.
+      </p>
+      <div id="adminError" class="hidden mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900"></div>
+      <form id="adminLoginForm" class="mt-5 space-y-4">
+        <div>
+          <label for="adminPassword" class="block text-sm font-medium text-[#1e293b] mb-1.5">
+            Admin Password
+          </label>
+          <input
+            id="adminPassword"
+            type="password"
+            placeholder="Enter admin password"
+            class="w-full rounded-lg border border-[#cbd5e1] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/15"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-lg text-sm font-semibold bg-[#1e3a5f] hover:bg-[#152a45] text-white transition-colors cursor-pointer"
+        >
+          Unlock Admin Panel
+        </button>
+      </form>
+    </div>
+
+    <div id="adminDashboard" class="hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-white rounded-xl border border-[#e2e8f0] p-5 shadow-sm">
+          <p class="text-xs font-medium text-[#64748b] uppercase tracking-wider">Total Responses</p>
+          <p id="totalCount" class="mt-2 text-3xl font-bold text-[#1e293b]">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-[#e2e8f0] p-5 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-[#64748b] uppercase tracking-wider">Storage Mode</p>
+            <p class="mt-1 text-lg font-semibold text-[#1e293b]">Browser LocalStorage</p>
+          </div>
+          <button
+            id="lockAdminBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-lg text-xs font-medium border border-[#cbd5e1] hover:bg-slate-50 cursor-pointer"
+          >
+            Lock Panel
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-[#e2e8f0] p-4 shadow-sm">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search by name, email, event choice, message, or summary..."
+          class="w-full rounded-lg border border-[#cbd5e1] px-4 py-2 text-sm focus:outline-none focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/15"
+        />
+      </div>
+
+      <div class="bg-white rounded-xl border border-[#e2e8f0] shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#f8fafc] border-b border-[#e2e8f0] text-xs font-semibold uppercase tracking-wider text-[#475569]">
+                <th class="py-3.5 px-4 whitespace-nowrap">Date</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Name</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Email</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Choice</th>
+                <th class="py-3.5 px-4 min-w-[200px]">Message</th>
+                <th class="py-3.5 px-4 min-w-[220px]">AI Summary</th>
+              </tr>
+            </thead>
+            <tbody id="submissionsBody" class="divide-y divide-[#e2e8f0] text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-[#e2e8f0] bg-white py-5 px-4 sm:px-6 text-xs text-[#64748b] text-center">
+    Smart Form Website with AI &mdash; School Event Registration
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "smart_form_submissions_v1";
+    const DEMO_ADMIN_PASSWORD = "admin123";
+
+    const formView = document.getElementById("formView");
+    const adminView = document.getElementById("adminView");
+    const toggleAdminBtn = document.getElementById("toggleAdminBtn");
+    const adminLockCard = document.getElementById("adminLockCard");
+    const adminDashboard = document.getElementById("adminDashboard");
+    const adminLoginForm = document.getElementById("adminLoginForm");
+    const adminError = document.getElementById("adminError");
+    const lockAdminBtn = document.getElementById("lockAdminBtn");
+    const searchInput = document.getElementById("searchInput");
+
+    let showingAdmin = false;
+    let isUnlocked = false;
+
+    function loadSubmissions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSubmissions(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function buildPreviewSummary(name, choice, message) {
+      const clean = message.trim().replace(/\s+/g, " ");
+      const snippet = clean.length > 110 ? clean.slice(0, 107) + "..." : clean;
+      return `${name} registered for ${choice}. Note: ${snippet}`;
+    }
+
+    function renderTable() {
+      const list = loadSubmissions();
+      const q = (searchInput.value || "").trim().toLowerCase();
+      const filtered = q
+        ? list.filter((r) =>
+            [r.date, r.name, r.email, r.choice, r.message, r.aiSummary]
+              .join(" ")
+              .toLowerCase()
+              .includes(q)
+          )
+        : list;
+
+      document.getElementById("totalCount").textContent = String(list.length);
+      const tbody = document.getElementById("submissionsBody");
+      tbody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6;
+        td.className = "py-10 px-4 text-center text-[#64748b]";
+        td.textContent =
+          list.length === 0
+            ? "No form responses recorded yet."
+            : "No responses match your search query.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      filtered.forEach((row) => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50/80 align-top";
+        [row.date, row.name, row.email, row.choice, row.message, row.aiSummary].forEach(
+          (val, idx) => {
+            const td = document.createElement("td");
+            td.className =
+              idx === 1
+                ? "py-3.5 px-4 font-medium text-[#1e293b] whitespace-nowrap"
+                : idx === 0
+                ? "py-3.5 px-4 text-xs text-[#64748b] whitespace-nowrap"
+                : idx === 5
+                ? "py-3.5 px-4 text-[#1e293b] leading-relaxed bg-[#f8fafc]/60"
+                : "py-3.5 px-4 text-[#334155]";
+            td.textContent = val;
+            tr.appendChild(td);
+          }
+        );
+        tbody.appendChild(tr);
+      });
+    }
+
+    toggleAdminBtn.addEventListener("click", () => {
+      showingAdmin = !showingAdmin;
+      formView.classList.toggle("hidden", showingAdmin);
+      adminView.classList.toggle("hidden", !showingAdmin);
+      toggleAdminBtn.textContent = showingAdmin ? "Back to Form" : "Admin Panel";
+      if (showingAdmin && isUnlocked) renderTable();
+    });
+
+    adminLoginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pw = document.getElementById("adminPassword").value;
+      if (pw !== DEMO_ADMIN_PASSWORD) {
+        adminError.textContent = "Incorrect admin password. Try 'admin123' for this static preview.";
+        adminError.classList.remove("hidden");
+        return;
+      }
+      adminError.classList.add("hidden");
+      isUnlocked = true;
+      adminLockCard.classList.add("hidden");
+      adminDashboard.classList.remove("hidden");
+      renderTable();
+    });
+
+    lockAdminBtn.addEventListener("click", () => {
+      isUnlocked = false;
+      document.getElementById("adminPassword").value = "";
+      adminLockCard.classList.remove("hidden");
+      adminDashboard.classList.add("hidden");
+    });
+
+    searchInput.addEventListener("input", renderTable);
+
+    document.getElementById("registrationForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const choice = document.getElementById("choice").value.trim();
+      const message = document.getElementById("message").value.trim();
+
+      const setErr = (id, msg) => {
+        const el = document.getElementById(id);
+        if (msg) {
+          el.textContent = msg;
+          el.classList.remove("hidden");
+        } else {
+          el.classList.add("hidden");
+        }
+      };
+
+      let hasError = false;
+      if (!name) { setErr("nameError", "Please enter your name."); hasError = true; } else setErr("nameError", "");
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setErr("emailError", "Please enter a valid email address.");
+        hasError = true;
+      } else setErr("emailError", "");
+      if (!choice) { setErr("choiceError", "Please select an option."); hasError = true; } else setErr("choiceError", "");
+      if (!message) { setErr("messageError", "Please write a message."); hasError = true; } else setErr("messageError", "");
+
+      const globalError = document.getElementById("globalError");
+      const thankYouCard = document.getElementById("thankYouCard");
+
+      if (hasError) {
+        globalError.textContent = "Please complete all required fields before submitting.";
+        globalError.classList.remove("hidden");
+        thankYouCard.classList.add("hidden");
+        return;
+      }
+
+      globalError.classList.add("hidden");
+      const dateStr = new Date().toLocaleString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const aiSummary = buildPreviewSummary(name, choice, message);
+
+      const list = loadSubmissions();
+      list.unshift({ date: dateStr, name, email, choice, message, aiSummary });
+      saveSubmissions(list);
+
+      document.getElementById("thankYouMeta").textContent =
+        `Saved for ${name} under ${choice} on ${dateStr}.`;
+      document.getElementById("thankYouSummary").textContent = aiSummary;
+      thankYouCard.classList.remove("hidden");
+
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
